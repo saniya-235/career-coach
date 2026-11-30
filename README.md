@@ -7,6 +7,10 @@
 <p align="center">
   <a href="https://career-coach-sandy.vercel.app"><strong>Live Application</strong></a>
   ·
+  <a href="https://career-coach-3pmx.onrender.com"><strong>Backend API</strong></a>
+  ·
+  <a href="https://career-coach-3pmx.onrender.com/docs"><strong>API Documentation</strong></a>
+  ·
   <a href="https://github.com/saniya-235/career-coach"><strong>Source Code</strong></a>
 </p>
 
@@ -164,10 +168,11 @@ For production, configure environment variables in your hosting providers' dashb
 
 ## Deployment
 
-- **Frontend:** [Open the live Pathfinder application](https://career-coach-sandy.vercel.app).
-- **Backend:** Deployed separately. The public API base URL and API documentation link will be added here once the exact production URL is confirmed.
+- **Frontend (Vercel):** [Open the live Pathfinder application](https://career-coach-sandy.vercel.app).
+- **Backend (Render):** [Open the deployed API](https://career-coach-3pmx.onrender.com).
+- **Interactive API documentation:** [Explore the FastAPI docs](https://career-coach-3pmx.onrender.com/docs).
 
-For a production deployment, make sure the frontend's `VITE_API_URL` points to the deployed backend and the backend's `FRONTEND_ORIGIN` matches the deployed frontend URL. Run `alembic upgrade head` against the production database as part of deployment.
+For production, make sure the frontend's `VITE_API_URL` points to the deployed backend and the backend's `FRONTEND_ORIGIN` matches the deployed frontend URL. Run `alembic upgrade head` against the production database as part of deployment.
 
 ## Security Notes
 
