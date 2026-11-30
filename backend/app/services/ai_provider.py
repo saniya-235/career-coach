@@ -1,3 +1,4 @@
+
 from abc import ABC, abstractmethod
 from typing import List, Dict
 import time
@@ -26,7 +27,9 @@ class AnthropicProvider(AIProvider):
             system=system_prompt,
             messages=messages,
         )
-        return "".join(b.text for b in response.content if b.type == "text")
+        return "".join(
+            b.text for b in response.content if b.type == "text"
+        )
 
 
 class OpenAIProvider(AIProvider):
@@ -37,11 +40,14 @@ class OpenAIProvider(AIProvider):
 
     def generate(self, system_prompt, messages):
         full = [{"role": "system", "content": system_prompt}] + messages
-        response = self.client.chat.completions.create(
-            model="gpt-4o-mini", messages=full, max_tokens=1024
-        )
-        return response.choices[0].message.content
 
+        response = self.client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=full,
+            max_tokens=1024,
+        )
+
+        return response.choices[0].message.content
 
 
 class GeminiProvider(AIProvider):
@@ -61,48 +67,78 @@ class GeminiProvider(AIProvider):
             for m in messages
         ]
 
-        max_retries = 2
+        models = [
+            "gemini-3.8-flash",
+            "gemini-3.5-flash-lite",
+        ]
+
+        config = types.GenerateContentConfig(
+            system_instruction=system_prompt,
+            max_output_tokens=8192,
+        )
 
         start_time = time.time()
-        for attempt in range(max_retries):
-            try:
-                response = self.client.models.generate_content(
-                    model="gemini-3.8-flash",
-                    contents=contents,
-                    config=types.GenerateContentConfig(
-                        system_instruction=system_prompt,
-                        max_output_tokens=8192,
-                    ),
-                )
-                break
+        last_error = None
 
-            except Exception as e:
-                error_message = str(e).upper()
+        for model in models:
+            for attempt in range(3):
+                try:
+                    print(f"Trying Gemini model: {model}")
 
-                is_temporary_error = any(
-                    error in error_message
-                    for error in [
-                        "503", "UNAVAILABLE", "429",
-                        "RESOURCE_EXHAUSTED", "500", "502", "504"
-                    ]
-                )
+                    response = self.client.models.generate_content(
+                        model=model,
+                        contents=contents,
+                        config=config,
+                    )
 
-                if not is_temporary_error or attempt == max_retries - 1:
-                    raise
+                    if not response.text:
+                        raise ValueError(
+                            "Gemini returned an empty response."
+                        )
 
-                wait_time = 1
-                print(
-                    f"Gemini temporarily unavailable. "
-                    f"Retrying in {wait_time} seconds..."
-                )
-                time.sleep(wait_time)
+                    print(
+                        f"Response generated using {model} "
+                        f"in {time.time() - start_time:.2f} seconds"
+                    )
 
-        if not response.text:
-            raise ValueError("Gemini returned an empty response.")
-        
-        print(f"Gemini response completed in {time.time() - start_time:.2f} seconds")
-        return response.text
+                    return response.text
 
+                except Exception as e:
+                    last_error = e
+                    error_message = str(e).upper()
+
+                    is_temporary = any(
+                        code in error_message
+                        for code in [
+                            "503",
+                            "UNAVAILABLE",
+                            "429",
+                            "RESOURCE_EXHAUSTED",
+                            "500",
+                            "502",
+                            "504",
+                        ]
+                    )
+
+                    if not is_temporary:
+                        raise
+
+                    if attempt < 2:
+                        wait_time = 2 ** (attempt + 1)
+
+                        print(
+                            f"{model} temporarily unavailable. "
+                            f"Retrying in {wait_time} seconds..."
+                        )
+
+                        time.sleep(wait_time)
+                    else:
+                        print(
+                            f"{model} failed after 3 attempts. "
+                            "Trying fallback model..."
+                        )
+
+        raise last_error
 
 
 _provider_instance = None
@@ -110,6 +146,7 @@ _provider_instance = None
 
 def get_ai_provider() -> AIProvider:
     global _provider_instance
+
     if _provider_instance is None:
         if settings.ai_provider == "openai":
             _provider_instance = OpenAIProvider()
@@ -117,13 +154,20 @@ def get_ai_provider() -> AIProvider:
             _provider_instance = GeminiProvider()
         else:
             _provider_instance = AnthropicProvider()
+
     return _provider_instance
 
 
-def generate_completion(system_prompt: str, messages: List[Dict[str, str]]) -> str:
+def generate_completion(
+    system_prompt: str,
+    messages: List[Dict[str, str]]
+) -> str:
     try:
         return get_ai_provider().generate(system_prompt, messages)
+
     except Exception as e:
+        print(f"AI Provider Error: {type(e).__name__}: {str(e)}")
+
         raise HTTPException(
             status_code=502,
             detail=f"AI error: {type(e).__name__}: {str(e)[:300]}",
