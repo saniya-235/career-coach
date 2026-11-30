@@ -1,104 +1,188 @@
 # Pathfinder — AI Career Coach
 
-A full-stack portfolio project: React frontend, FastAPI + PostgreSQL backend,
-JWT auth, CRUD, dashboards, and three AI features (resume review, mock
-interview coach, career chatbot) powered by a provider-agnostic AI layer
-(Anthropic or OpenAI — swap with one env var).
+<p align="center">
+  <strong>An AI-powered career guidance platform to help users improve their resumes, practise interviews, and get career-related guidance.</strong>
+</p>
 
-```
+<p align="center">
+  <a href="https://career-coach-sandy.vercel.app"><strong>Live Application</strong></a>
+  ·
+  <a href="https://github.com/saniya-235/career-coach"><strong>Source Code</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?logo=react&logoColor=black" alt="React and Vite" />
+  <img src="https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/AI-Google%20Gemini-8E75B2" alt="Google Gemini" />
+</p>
+
+## Overview
+
+Pathfinder is a full-stack career guidance application built with React and FastAPI. It combines AI-powered tools with user accounts and persistent data to support common career preparation tasks.
+
+**Try the application:** [career-coach-sandy.vercel.app](https://career-coach-sandy.vercel.app)
+
+## Features
+
+- **User authentication:** Registration and login with hashed passwords and JWT-based authentication.
+- **AI resume review:** Submit resume content and receive structured feedback.
+- **Mock interview coaching:** Practise role-specific interview questions and receive an overall readiness assessment.
+- **Career chatbot:** Ask career-related questions in a multi-turn chat with saved conversation history.
+- **Dashboard:** View a summary of activity across the application's features.
+- **Persistent data:** Store user, resume, interview-session, and chat data in PostgreSQL.
+
+## Tech Stack
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS, React Router, Axios |
+| Backend | Python, FastAPI, SQLAlchemy |
+| Database | PostgreSQL |
+| Authentication | JWT, bcrypt |
+| AI integration | Google Gemini (with provider abstraction for Anthropic and OpenAI) |
+| Database migrations | Alembic |
+| Local development | Docker Compose |
+
+## Architecture
+
+```text
 career-coach/
-├── backend/          FastAPI app, SQLAlchemy models, Alembic migrations
-├── frontend/          React + Vite + Tailwind
-└── docker-compose.yml  Local Postgres
+├── frontend/             # React + Vite user interface
+│   └── src/
+│       ├── api/          # API client
+│       ├── components/   # Reusable UI components
+│       ├── context/      # Application context
+│       └── pages/        # Application pages
+├── backend/              # FastAPI application
+│   ├── app/
+│   │   ├── core/         # Configuration and security
+│   │   ├── models/       # Database models
+│   │   ├── routers/      # API routes
+│   │   └── services/     # Business logic and AI provider
+│   └── alembic/          # Database migrations
+└── docker-compose.yml    # Local PostgreSQL service
 ```
 
-## 1. Local setup
+## Run Locally
 
-### Database
+### Prerequisites
+
+- Python 3.10+
+- Node.js and npm
+- Docker Desktop (for the local PostgreSQL database)
+
+### 1. Clone the repository
+
 ```bash
-docker compose up -d          # starts Postgres on localhost:5432
+git clone https://github.com/saniya-235/career-coach.git
+cd career-coach
 ```
 
-### Backend
+### 2. Start PostgreSQL
+
+```bash
+docker compose up -d
+```
+
+### 3. Configure and run the backend
+
 ```bash
 cd backend
-python -m venv venv && source venv/bin/activate   # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env
-# edit .env: set ANTHROPIC_API_KEY or OPENAI_API_KEY, and AI_PROVIDER
-
-alembic revision --autogenerate -m "init"
-alembic upgrade head
-
-uvicorn app.main:app --reload   # http://localhost:8000, docs at /docs
+python -m venv venv
 ```
 
-### Frontend
+Activate the virtual environment:
+
+```bash
+# Windows PowerShell
+.\venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source venv/bin/activate
+```
+
+Install dependencies and configure environment variables:
+
+```bash
+pip install -r requirements.txt
+```
+
+Copy `.env.example` to `.env` and set your database URL, a secure secret key, Gemini API key, and frontend origin. Do not commit your real `.env` file or API keys.
+
+Run database migrations and start the API:
+
+```bash
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+The local API is available at `http://localhost:8000`; interactive API documentation is at `http://localhost:8000/docs`.
+
+### 4. Configure and run the frontend
+
+Open a second terminal:
+
 ```bash
 cd frontend
 npm install
-cp .env.example .env
-npm run dev                     # http://localhost:5173
 ```
 
-Register a user in the UI, then explore the dashboard, resume review,
-interview coach, and chat.
+Copy `.env.example` to `.env` and set `VITE_API_URL` to your backend API base URL. For local development, use `http://localhost:8000`.
 
-## 2. What's already built
+Start the development server:
 
-- **Auth**: register/login with hashed passwords (bcrypt) and JWT bearer
-  tokens; `ProtectedRoute` on the frontend, `get_current_user` dependency on
-  the backend.
-- **Database**: PostgreSQL via SQLAlchemy models (`User`, `Resume`,
-  `InterviewSession`, `ChatMessage`) with Alembic migrations.
-- **CRUD**: full create/read/update/delete for resumes; create/read for
-  interview sessions and chat messages.
-- **Dashboards**: a summary view showing counts across each feature.
-- **AI features**, all going through `app/services/ai_provider.py` so the
-  provider can be swapped without touching feature code:
-  - *Resume review*: submit resume text, get structured AI feedback stored
-    on the record.
-  - *Interview coach*: role-specific mock interview, one question at a
-    time, plus an overall readiness assessment at the end.
-  - *Career chatbot*: multi-turn conversation with persisted history.
+```bash
+npm run dev
+```
 
-## 3. Suggested build order (if extending or re-deriving this yourself)
+The frontend is available at `http://localhost:5173`.
 
-1. **Auth + React shell** — registration/login screens, JWT storage,
-   protected routing. (done here)
-2. **Backend + database** — FastAPI project structure, SQLAlchemy models,
-   Alembic migrations, Postgres via Docker. (done here)
-3. **CRUD + dashboards** — resource endpoints, list/detail/edit UI, a
-   dashboard aggregating stats. (done here)
-4. **AI features, one at a time** — build and test resume review fully
-   before starting the interview coach; same for chat. Keep the AI-calling
-   code behind one interface (see `ai_provider.py`) so trying a different
-   model or provider is a one-line change.
-5. **Deploy + document** — see below.
+## Environment Variables
 
-## 4. Deployment (next steps)
+### Backend
 
-You said you want to build locally first — when you're ready to deploy:
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `SECRET_KEY` | Secret used for signing authentication tokens |
+| `ALGORITHM` | JWT signing algorithm |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime |
+| `AI_PROVIDER` | AI provider: `gemini`, `anthropic`, or `openai` |
+| `GEMINI_API_KEY` | Google Gemini API key when using Gemini |
+| `ANTHROPIC_API_KEY` | Anthropic API key when using Anthropic |
+| `OPENAI_API_KEY` | OpenAI API key when using OpenAI |
+| `FRONTEND_ORIGIN` | Frontend origin allowed by CORS |
 
-- **Frontend**: any static host works well with Vite (Vercel, Netlify,
-  Cloudflare Pages). Set `VITE_API_URL` to your backend's public URL as a
-  build-time env var.
-- **Backend**: Render, Railway, Fly.io, or a VPS with Docker all work for
-  FastAPI + Postgres. Render's free Postgres + web service combo is the
-  fastest path; a `Dockerfile` for the backend is a good next addition if
-  you go the VPS/Fly.io route.
-- **Environment variables**: never commit `.env` — set `SECRET_KEY`,
-  `DATABASE_URL`, and your AI provider key directly in the host's dashboard.
-- **CORS**: update `FRONTEND_ORIGIN` in the backend's env to your deployed
-  frontend URL once you know it.
-- **Migrations in production**: run `alembic upgrade head` as a release
-  step (most PaaS platforms support a pre-deploy/release command).
+### Frontend
 
-## 5. Ideas for extending further (great for a portfolio narrative)
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Backend API base URL |
 
-- Rate-limit AI endpoints per user to control API costs.
-- Add resume file upload (PDF) with text extraction instead of paste-only.
-- Stream chatbot responses token-by-token via SSE for a snappier feel.
-- Add a "compare resume versions" view showing feedback over time.
-- Write a few backend tests (pytest + httpx) for auth and CRUD — a small
-  test suite is a strong signal in a portfolio repo.
+For production, configure environment variables in your hosting providers' dashboards. Never put API keys or secrets in frontend variables.
+
+## Deployment
+
+- **Frontend:** [Open the live Pathfinder application](https://career-coach-sandy.vercel.app).
+- **Backend:** Deployed separately. The public API base URL and API documentation link will be added here once the exact production URL is confirmed.
+
+For a production deployment, make sure the frontend's `VITE_API_URL` points to the deployed backend and the backend's `FRONTEND_ORIGIN` matches the deployed frontend URL. Run `alembic upgrade head` against the production database as part of deployment.
+
+## Security Notes
+
+- Keep `.env` files and API keys out of version control.
+- Use a unique, strong `SECRET_KEY` in production.
+- Use a restricted database user and a secure database connection in production.
+- Keep AI provider keys on the backend; never expose them in the frontend.
+
+## Future Improvements
+
+- Resume PDF upload and text extraction.
+- Automated backend tests for authentication and core API routes.
+- Streaming chatbot responses.
+- Resume version comparison and progress tracking.
+
+---
+
+Built as a full-stack learning and portfolio project.
