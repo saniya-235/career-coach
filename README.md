@@ -27,6 +27,18 @@ Pathfinder is a full-stack career guidance application built with React and Fast
 
 **Try the application:** [career-coach-sandy.vercel.app](https://career-coach-sandy.vercel.app)
 
+## Application Screenshots
+
+### Dashboard
+The dashboard brings resume reviews, mock interview practice, and career chat together in one place.
+
+![Pathfinder dashboard](docs/images/pathfinder-dashboard.jpg)
+
+### Login
+The login page provides account access to the Pathfinder application.
+
+![Pathfinder login page](docs/images/pathfinder-login.jpg)
+
 ## Features
 
 - **User authentication:** Registration and login with hashed passwords and JWT-based authentication.
@@ -65,6 +77,7 @@ career-coach/
 │   │   ├── routers/      # API routes
 │   │   └── services/     # Business logic and AI provider
 │   └── alembic/          # Database migrations
+├── docs/images/          # README screenshots
 └── docker-compose.yml    # Local PostgreSQL service
 ```
 
@@ -100,7 +113,7 @@ Activate the virtual environment:
 
 ```bash
 # Windows PowerShell
-.\venv\Scripts\Activate.ps1
+.\\venv\\Scripts\\Activate.ps1
 
 # macOS / Linux
 source venv/bin/activate
