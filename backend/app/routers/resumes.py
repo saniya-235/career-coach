@@ -1,5 +1,16 @@
-from fastapi import APIRouter, Depends, HTTPException
+import io
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    UploadFile,
+    File,
+    Form,
+)
 from sqlalchemy.orm import Session
+from pypdf import PdfReader
+from docx import Document
 
 from app.core.database import get_db
 from app.core.deps import get_current_user
@@ -9,6 +20,113 @@ from app.schemas.resume import ResumeCreate, ResumeUpdate, ResumeOut
 from app.services.resume_ai import review_resume
 
 router = APIRouter(prefix="/resumes", tags=["resumes"])
+
+MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
+
+
+def extract_resume_text(filename: str, file_content: bytes) -> str:
+    extension = filename.lower().rsplit(".", 1)[-1]
+
+    try:
+        if extension == "pdf":
+            reader = PdfReader(io.BytesIO(file_content))
+            text = "\n".join(
+                page.extract_text() or "" for page in reader.pages
+            )
+
+        elif extension == "docx":
+            document = Document(io.BytesIO(file_content))
+
+            paragraphs = [p.text for p in document.paragraphs]
+
+            tables = [
+                " | ".join(cell.text for cell in row.cells)
+                for table in document.tables
+                for row in table.rows
+            ]
+
+            text = "\n".join(paragraphs + tables)
+
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Only PDF and DOCX files are supported."
+            )
+
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not read this file. Please upload a valid PDF or DOCX."
+        )
+
+    if not text.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="No readable text found. Scanned PDFs are not supported."
+        )
+
+    return text.strip()
+
+@router.post("/upload", response_model=ResumeOut, status_code=201)
+def upload_resume(
+    title: str = Form(...),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    if not title.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Resume title cannot be empty."
+        )
+
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Please select a file."
+        )
+
+    extension = file.filename.lower().rsplit(".", 1)[-1]
+
+    if extension not in {"pdf", "docx"}:
+        raise HTTPException(
+            status_code=400,
+            detail="Only PDF and DOCX files are supported."
+        )
+
+    file_content = file.file.read(MAX_FILE_SIZE + 1)
+
+    if len(file_content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=400,
+            detail="Maximum file size is 5 MB."
+        )
+
+    extracted_text = extract_resume_text(
+        file.filename,
+        file_content
+    )
+
+    resume = Resume(
+        title=title.strip(),
+        content=extracted_text,
+        owner_id=current_user.id,
+    )
+
+    try:
+        db.add(resume)
+        db.commit()
+        db.refresh(resume)
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Could not save the uploaded resume."
+        )
+
+    return resume
 
 
 @router.post("/", response_model=ResumeOut, status_code=201)
