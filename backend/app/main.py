@@ -16,9 +16,12 @@ allowed_origins = {
 app.add_middleware(
     CORSMiddleware,
     allow_origins=sorted(origin for origin in allowed_origins if origin),
+    # Also allow Vercel preview deployments for this frontend.
+    allow_origin_regex=r"https://[a-zA-Z0-9-]+\\.vercel\\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    max_age=86400,
 )
 
 app.include_router(auth.router)
