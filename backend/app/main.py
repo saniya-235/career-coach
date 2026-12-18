@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -7,17 +6,16 @@ from app.routers import auth, users, resumes, interviews, chat
 
 app = FastAPI(title="AI Career Coach API", version="1.0.0")
 
-allowed_origins = list(
-    {
-        settings.frontend_origin.rstrip("/"),
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    }
-)
+allowed_origins = {
+    settings.frontend_origin.rstrip("/"),
+    "https://career-coach-sandy.vercel.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+}
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=allowed_origins,
+    allow_origins=sorted(origin for origin in allowed_origins if origin),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
