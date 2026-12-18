@@ -1,9 +1,16 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+// Use the Render API in production even if the Vercel environment
+// variable is accidentally missing. Local development keeps localhost.
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? "https://career-coach-3pmx.onrender.com"
+    : "http://localhost:8000");
 
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_BASE_URL.replace(/\/$/, ""),
+  timeout: 120000,
 });
 
 apiClient.interceptors.request.use((config) => {
