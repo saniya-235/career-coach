@@ -67,8 +67,8 @@ export default function Dashboard() {
 
       <main className="w-full px-5 pb-10 pt-2 sm:px-8 xl:px-12">
         <section className="relative isolate flex min-h-[330px] overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-r from-[#F8D9EA] via-[#F7D8EC] to-[#DCEBFF] shadow-[0_14px_38px_rgba(74,79,145,0.08)] md:min-h-[390px] xl:min-h-[420px]">
-          <img src="/pathfinder-hero.svg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#FBE4F0]/95 via-[#F9DDF0]/75 to-transparent" />
+          <img src="/bggg.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#FBE4F0]/30 via-[#F9DDF0]/10 to-transparent" />
           <div className="flex w-full max-w-[610px] flex-col items-start justify-center px-7 py-10 sm:px-10 xl:px-14">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#53618A]">Your next chapter starts here</p>
             <h2 className="mt-5 font-display text-[42px] font-bold leading-[1.04] tracking-tight text-[#101A3D] sm:text-[54px] xl:text-[62px]">
