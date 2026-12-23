@@ -1,12 +1,12 @@
 import { NavLink } from "react-router-dom";
-import { Compass, FileText, LayoutDashboard, LogOut, MessageSquare, Mic } from "lucide-react";
+import { FileText, LayoutDashboard, LogOut, MessageCircle, Mic } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 const links = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/resumes", label: "Resumes", icon: FileText },
-  { to: "/interview", label: "Mock interview", icon: Mic },
-  { to: "/chat", label: "Career chat", icon: MessageSquare },
+  { to: "/", label: "Home", icon: LayoutDashboard, end: true },
+  { to: "/resumes", label: "Resume Review", icon: FileText },
+  { to: "/interview", label: "Mock Interview", icon: Mic },
+  { to: "/chat", label: "Career Chat", icon: MessageCircle },
 ];
 
 export default function Sidebar() {
@@ -14,60 +14,31 @@ export default function Sidebar() {
   const initial = (user?.full_name || "?").trim().charAt(0).toUpperCase();
 
   return (
-    <aside className="flex shrink-0 flex-col bg-ink text-white md:h-screen md:w-60 md:justify-between md:px-4 md:py-6">
+    <aside className="flex shrink-0 flex-col border-r border-[#E8EAF2] bg-[#FFFDFE] text-[#17243A] md:h-screen md:w-[258px] md:justify-between">
       <div>
-        <div className="flex items-center justify-between px-4 py-3 md:px-2 md:py-0">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary">
-              <Compass size={18} />
-            </span>
-            <span className="font-display text-lg font-semibold">Pathfinder</span>
-          </div>
-          <button
-            onClick={logout}
-            aria-label="Sign out"
-            className="rounded-lg p-2 text-white/70 hover:bg-white/10 md:hidden"
-          >
-            <LogOut size={18} />
-          </button>
+        <div className="flex items-center justify-between px-5 py-5">
+          <img src="/pathfinder-logo.svg" alt="Pathfinder Career Quest" className="h-[58px] w-auto max-w-[205px] object-contain object-left" />
+          <button onClick={logout} aria-label="Sign out" className="rounded-lg p-2 text-[#60708C] hover:bg-[#F0F3FA] md:hidden"><LogOut size={18} /></button>
         </div>
-
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:mt-8 md:flex-col md:overflow-visible md:px-0 md:pb-0">
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:mt-7 md:flex-col md:overflow-visible md:px-3 md:pb-0">
           {links.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-white/10 text-white"
-                    : "text-white/65 hover:bg-white/5 hover:text-white"
-                }`
-              }
-            >
-              <Icon size={18} />
-              {label}
+            <NavLink key={to} to={to} end={end} className={({ isActive }) =>
+              `flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
+                isActive ? "bg-[#EAF0FF] text-[#174BFF]" : "text-[#53617A] hover:bg-[#F4F6FB] hover:text-[#17243A]"
+              }`
+            }>
+              <Icon size={19} strokeWidth={1.9} />{label}
             </NavLink>
           ))}
         </nav>
       </div>
-
-      <div className="hidden items-center gap-3 border-t border-white/10 px-2 pt-4 md:flex">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-semibold">
-          {initial}
-        </span>
+      <div className="hidden items-center gap-3 border-t border-[#E8EAF2] px-5 py-5 md:flex">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#174BFF] text-sm font-semibold text-white">{initial}</span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{user?.full_name}</p>
-          <p className="truncate text-xs text-white/55">{user?.email}</p>
+          <p className="truncate text-sm font-semibold">{user?.full_name}</p>
+          <p className="truncate text-xs text-[#71809A]">{user?.email}</p>
         </div>
-        <button
-          onClick={logout}
-          aria-label="Sign out"
-          className="rounded-lg p-2 text-white/60 hover:bg-white/10 hover:text-white"
-        >
-          <LogOut size={16} />
-        </button>
+        <button onClick={logout} aria-label="Sign out" className="rounded-lg p-2 text-[#71809A] hover:bg-[#F0F3FA] hover:text-[#17243A]"><LogOut size={17} /></button>
       </div>
     </aside>
   );
