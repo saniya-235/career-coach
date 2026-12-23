@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 620" fill="none">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1400" y2="620" gradientUnits="userSpaceOnUse"><stop stop-color="#F9E5EF"/><stop offset=".48" stop-color="#F5D5E8"/><stop offset="1" stop-color="#DDEBFF"/></linearGradient>
+ <linearGradient id="desk" x1="700" y1="360" x2="700" y2="620" gradientUnits="userSpaceOnUse"><stop stop-color="#E6E8FF"/><stop offset="1" stop-color="#C8DFFF"/></linearGradient>
+ <linearGradient id="screen" x1="680" y1="100" x2="680" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#91C8F7"/><stop offset="1" stop-color="#E7E8FF"/></linearGradient>
+ <linearGradient id="laptop" x1="450" y1="400" x2="980" y2="540" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF8FF"/><stop offset="1" stop-color="#C9C5E7"/></linearGradient>
+ <filter id="shadow" x="300" y="360" width="900" height="230" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="24"/></filter>
+</defs>
+<rect width="1400" height="620" fill="url(#bg)"/>
+<path d="M0 485c190-28 315-13 475 8 210 28 390-2 565-35 146-28 260-22 360 5v157H0z" fill="url(#desk)"/>
+<circle cx="1110" cy="110" r="100" fill="#FFF7E8" opacity=".42"/>
+<ellipse cx="735" cy="500" rx="410" ry="62" fill="#6B78B5" opacity=".22" filter="url(#shadow)"/>
+<!-- laptop screen -->
+<path d="M464 76q-2-24 24-24h438q25 0 27 25l34 340H493z" fill="#D8CDEB" stroke="#A7A4C5" stroke-width="5"/>
+<path d="M487 82h437l29 310H513z" fill="url(#screen)"/>
+<path d="M487 82h437l29 310H513z" fill="#D7E8FF" opacity=".25"/>
+<!-- abstract snow-like hills on screen -->
+<path d="M487 290c84-48 130-38 192 1 70 44 104 28 159-7 38-24 67-19 115 4v104H513z" fill="#E9EDFF"/>
+<path d="M487 319c83-61 131-70 202-20 59 42 100 47 158 2 49-38 88-36 131-8l10 99H513z" fill="#C9D8F7"/>
+<path d="M487 352c91-55 141-52 210-8 60 38 111 42 174 3 43-27 77-26 114-7l5 52H513z" fill="#F5F6FF"/>
+<path d="M493 416h520l-34 37H531z" fill="#AFA9D0" opacity=".45"/>
+<!-- laptop base -->
+<path d="M454 416h536l145 99q9 8-10 13H350q-24-4-8-17z" fill="url(#laptop)" stroke="#B8B4D1" stroke-width="4"/>
+<path d="M515 429h411l72 67H446z" fill="#E6E1F3" stroke="#C1BCD8" stroke-width="3"/>
+<g stroke="#B7B1CF" stroke-width="2" opacity=".8"><path d="M533 443h368M519 457h397M504 472h428M486 486h461"/><path d="M550 437l-35 55m68-55-27 55m61-55-19 55m54-55-10 55m55-55 0 55m54-55 10 55m55-55 19 55m48-55 27 55m25-55 35 55"/></g>
+<path d="M655 510h125l-17 11h-91z" fill="#C2BED7"/>
+<!-- plant -->
+<path d="M1190 390c-15-76 4-122 20-166 21 59 25 113 7 166z" fill="#69BDB6"/>
+<path d="M1233 398c-1-63 20-96 43-125 5 52-7 93-32 129z" fill="#7DC9C2"/>
+<path d="M1167 412h111l-13 77h-84z" fill="#C8B8E3"/>
+<ellipse cx="1223" cy="412" rx="56" ry="13" fill="#E5D8F2"/>
+<ellipse cx="1223" cy="488" rx="42" ry="8" fill="#B8A8D4"/>
+<path d="M1300 440c-9-36 1-60 14-82 13 32 16 57 4 82z" fill="#83C8C0"/>
+<path d="M1280 452h70l-8 43h-54z" fill="#D8C7EA"/><ellipse cx="1315" cy="452" rx="35" ry="9" fill="#EDE1F5"/>
+</svg>
